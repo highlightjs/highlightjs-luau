@@ -27,6 +27,8 @@ export default function (hljs) {
     })
   ];
 
+  const IDENTIFIER = '[_a-zA-Z]\\w*';
+
   const BUILT_IN =
     // Lua metatags and globals:
     '_G _VERSION __index __newindex __mode __call __metatable __tostring __len ' +
@@ -51,7 +53,7 @@ export default function (hljs) {
       $pattern: hljs.UNDERSCORE_IDENT_RE,
       literal: 'true false nil',
       keyword:
-        'and break do else elseif end for if in local const not or repeat return then until while',
+        'and break do else elseif end for if in local not or repeat return then until while',
       built_in: BUILT_IN
     },
     contains: COMMENTS.concat([
@@ -70,6 +72,10 @@ export default function (hljs) {
             contains: COMMENTS
           }
         ].concat(COMMENTS)
+      },
+      {
+        className: 'keyword',
+        begin: '\\bconst(?=\\s+' + IDENTIFIER + '\\s*=)'
       },
       hljs.C_NUMBER_MODE,
       {
