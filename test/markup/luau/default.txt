@@ -22,7 +22,7 @@ local signal: typeof(signal_mt) = create_signal()
 signal:register(function(signal, ...)
     print(...)
 end)
-signal:emit(Answer to Life, the Universe, and Everything:', 42)
+signal:emit('Answer to Life, the Universe, and Everything:', 42)
 
 -- Output test
 local testNumber: number = 10
