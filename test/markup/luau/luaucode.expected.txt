@@ -3,66 +3,168 @@
 <span class="hljs-comment">--// [https://www.roblox.com/users/289025524/profile]</span>
 <span class="hljs-comment">--// 11/09/2023</span>
 
-<span class="hljs-keyword">type</span> TVector = Vector2 | Vector3
+<span class="hljs-comment">--// Types</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">TVector</span> <span class="hljs-operator">=</span> <span class="hljs-title class_">Vector2</span> <span class="hljs-operator">|</span> <span class="hljs-title class_">Vector3</span>
 
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@class</span> Vector
+
+	A collection of very useful vector-related functions.
+]=]</span>
 <span class="hljs-keyword">local</span> Vector = {}
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.FromVector2XY</span><span class="hljs-params">(vector: Vector2)</span></span>
-    <span class="hljs-keyword">return</span> (Vector3.new(vector.X, vector.Y, 0))
+<span class="hljs-comment">--// Functions</span>
+
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
+
+	<span class="hljs-doctag">@param</span> vector Vector2 -- The `Vector2` coordinate.
+
+	<span class="hljs-doctag">@return</span> Vector3 -- Return the newly created `Vector3`.
+
+	Create a `Vector3` from a `Vector2` within the XY plane.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.FromVector2XY</span><span class="hljs-params">(vector: <span class="hljs-title class_">Vector2</span>)</span></span>: <span class="hljs-title class_">Vector3</span>
+	<span class="hljs-keyword">return</span> (Vector3.new(vector.X, vector.Y, <span class="hljs-number">0</span>))
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.FromVector2XZ</span><span class="hljs-params">(vector: Vector2)</span></span>
-    <span class="hljs-keyword">return</span> (Vector3.new(vector.X, 0, vector.Y))
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
+
+	<span class="hljs-doctag">@param</span> vector Vector2 -- The `Vector2` coordinate.
+
+	<span class="hljs-doctag">@return</span> Vector3 -- Return the newly created `Vector3`.
+
+	Create a `Vector3` from a `Vector2` within the XZ plane, unlike `FromVector2XY`.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.FromVector2XZ</span><span class="hljs-params">(vector: <span class="hljs-title class_">Vector2</span>)</span></span>: <span class="hljs-title class_">Vector3</span>
+	<span class="hljs-keyword">return</span> (Vector3.new(vector.X, <span class="hljs-number">0</span>, vector.Y))
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.RetrieveAngleRadian</span><span class="hljs-params">(vector: Vector2, _vector: Vector2)</span></span>
-    <span class="hljs-keyword">if</span> vector.Magnitude == 0 <span class="hljs-keyword">then</span>
-        <span class="hljs-keyword">return</span> nil
-    <span class="hljs-keyword">end</span>
-    <span class="hljs-keyword">return</span> (math.acos(vector:Dot(_vector)))
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
+
+	<span class="hljs-doctag">@param</span> vector Vector2 -- The initial `Vector2` coordinate.
+
+	<span class="hljs-doctag">@param</span> _vector Vector2 -- The secondary `Vector2` coordinate.
+
+	<span class="hljs-doctag">@return</span> number -- Return the computed angle in a numerical form or nil.
+
+	Compute the angle between two vectors in radians.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.RetrieveAngleRadian</span><span class="hljs-params">(vector: <span class="hljs-title class_">Vector2</span>, _vector: <span class="hljs-title class_">Vector2</span>)</span></span>: <span class="hljs-built_in">number</span><span class="hljs-operator">?</span>
+	<span class="hljs-keyword">if</span> vector.Magnitude == <span class="hljs-number">0</span> <span class="hljs-keyword">then</span>
+		<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
+	<span class="hljs-keyword">end</span>
+
+	<span class="hljs-keyword">return</span> (<span class="hljs-built_in">math</span>.<span class="hljs-built_in">acos</span>(vector:Dot(_vector)))
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.AngleBetweenVectors</span><span class="hljs-params">(vector: Vector2, _vector: Vector2)</span></span>
-    <span class="hljs-keyword">local</span> newVector: Vector2 = (_vector.Magnitude * vector)
-    <span class="hljs-keyword">local</span> _newVector: Vector2 = (vector.Magnitude * _vector)
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
 
-    <span class="hljs-keyword">return</span> (2 * (math.atan2((_newVector - newVector).Magnitude, (newVector + _newVector).Magnitude)))
+	<span class="hljs-doctag">@param</span> vector Vector2 -- The initial `Vector2` coordinate.
+
+	<span class="hljs-doctag">@param</span> _vector Vector2 -- The secondary `Vector2` coordinate.
+
+	<span class="hljs-doctag">@return</span> number -- Return the computed angle in a numerical form.
+
+	Compute the angle between two vectors.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.AngleBetweenVectors</span><span class="hljs-params">(vector: <span class="hljs-title class_">Vector2</span>, _vector: <span class="hljs-title class_">Vector2</span>)</span></span>: <span class="hljs-built_in">number</span>
+	<span class="hljs-keyword">local</span> newVector: <span class="hljs-title class_">Vector2</span> = (_vector.Magnitude * vector)
+	<span class="hljs-keyword">local</span> _newVector: <span class="hljs-title class_">Vector2</span> = (vector.Magnitude * _vector)
+
+	<span class="hljs-keyword">return</span> (<span class="hljs-number">2</span> * (<span class="hljs-built_in">math</span>.<span class="hljs-built_in">atan2</span>((_newVector - newVector).Magnitude, (newVector + _newVector).Magnitude)))
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.Round</span><span class="hljs-params">(vector: Vector3, amount: number)</span></span>
-    <span class="hljs-keyword">return</span> (
-        Vector3.new(
-            ((math.round(vector.X / amount)) * amount),
-            ((math.round(vector.Y / amount)) * amount),
-            ((math.round(vector.Z / amount)) * amount)
-        )
-    )
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
+
+	<span class="hljs-doctag">@param</span> vector Vector3 -- The original `Vector3` coordinate.
+
+	<span class="hljs-doctag">@param</span> amount number -- The primary amount.
+
+	<span class="hljs-doctag">@return</span> Vector3 -- Return the rounded `Vector3`.
+
+	Round the specified `Vector3` to the nearest number.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.Round</span><span class="hljs-params">(vector: <span class="hljs-title class_">Vector3</span>, amount: <span class="hljs-title class_">number</span>)</span></span>: <span class="hljs-title class_">Vector3</span>
+	<span class="hljs-keyword">return</span> (
+		Vector3.new(
+			((<span class="hljs-built_in">math</span>.round(vector.X / amount)) * amount),
+			((<span class="hljs-built_in">math</span>.round(vector.Y / amount)) * amount),
+			((<span class="hljs-built_in">math</span>.round(vector.Z / amount)) * amount)
+		)
+	)
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.ClampMagnitude</span><span class="hljs-params">(vector: TVector, maxMagnitude: number)</span></span>
-    <span class="hljs-keyword">return</span> ((vector.Magnitude > maxMagnitude) <span class="hljs-keyword">and</span> (vector.Unit * maxMagnitude) <span class="hljs-keyword">or</span> vector)
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
+
+	<span class="hljs-doctag">@param</span> vector TVector -- The vector coordinate (`Vector2` or `Vector3`).
+
+	<span class="hljs-doctag">@param</span> maxMagnitude number -- The maximum magnitude.
+
+	<span class="hljs-doctag">@return</span> number -- Return the clamped magnitude.
+
+	Clamp the magnitude of a vector so it is only a certain length.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.ClampMagnitude</span><span class="hljs-params">(vector: <span class="hljs-title class_">TVector</span>, maxMagnitude: <span class="hljs-title class_">number</span>)</span></span>: <span class="hljs-built_in">number</span>
+	<span class="hljs-keyword">return</span> ((vector.Magnitude &gt; maxMagnitude) <span class="hljs-keyword">and</span> (vector.Unit * maxMagnitude) <span class="hljs-keyword">or</span> vector)
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.AngleBetween</span><span class="hljs-params">(vector: TVector, _vector: TVector)</span></span>
-    <span class="hljs-keyword">return</span> (math.acos(math.clamp(vector.Unit:Dot(_vector.Unit), -1, 1)))
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
+
+	<span class="hljs-doctag">@param</span> vector TVector -- The initial vector coordinate (`Vector2` or `Vector3`).
+
+	<span class="hljs-doctag">@param</span> _vector TVector -- The secondary vector coordinate (`Vector2` or `Vector3`).
+
+	<span class="hljs-doctag">@return</span> number -- Return the radianed angle.
+
+	Finds the angle in radians between two vectors.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.AngleBetween</span><span class="hljs-params">(vector: <span class="hljs-title class_">TVector</span>, _vector: <span class="hljs-title class_">TVector</span>)</span></span>: <span class="hljs-built_in">number</span>
+	<span class="hljs-keyword">return</span> (<span class="hljs-built_in">math</span>.<span class="hljs-built_in">acos</span>(<span class="hljs-built_in">math</span>.clamp(vector.Unit:Dot(_vector.Unit), <span class="hljs-number">-1</span>, <span class="hljs-number">1</span>)))
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.AngleBetweenSigned</span><span class="hljs-params">(vector: TVector, _vector: TVector, axisVector: TVector)</span></span>
-    <span class="hljs-keyword">local</span> angle: number = Vector.AngleBetween(vector, _vector)
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
 
-    <span class="hljs-keyword">return</span> (angle * (math.sign(axisVector:Dot(vector:Cross(_vector)))))
+	<span class="hljs-doctag">@param</span> vector TVector -- The initial vector coordinate (`Vector2` or `Vector3`).
+
+	<span class="hljs-doctag">@param</span> _vector TVector -- The secondary vector coordinate (`Vector2` or `Vector3`).
+
+	<span class="hljs-doctag">@param</span> axisVector Vector -- The axis vector coordinate (`Vector` or `Vector3`).
+
+	<span class="hljs-doctag">@return</span> number -- Return the radianed angle.
+
+	Finds the angle in radians between two vectors and returns a signed value.
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.AngleBetweenSigned</span><span class="hljs-params">(vector: <span class="hljs-title class_">TVector</span>, _vector: <span class="hljs-title class_">TVector</span>, axisVector: <span class="hljs-title class_">TVector</span>)</span></span>: <span class="hljs-built_in">number</span>
+	<span class="hljs-keyword">local</span> angle: <span class="hljs-built_in">number</span> = Vector.AngleBetween(vector, _vector)
+
+	<span class="hljs-keyword">return</span> (angle * (<span class="hljs-built_in">math</span>.sign(axisVector:Dot(vector:Cross(_vector)))))
 <span class="hljs-keyword">end</span>
 
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.RetrieveRandomUnitVector</span><span class="hljs-params">()</span></span>
-    <span class="hljs-keyword">local</span> randomX: number = (2 * ((math.random()) - 0.5))
-    <span class="hljs-keyword">local</span> randomY: number = (6.2831853071796 * (math.random()))
-    <span class="hljs-keyword">local</span> randomZ: number = ((1 - (randomX * randomX)) ^ 0.5)
+<span class="hljs-comment">--[=[
+	<span class="hljs-doctag">@within</span> Vector
 
-    <span class="hljs-keyword">local</span> X: number = randomX
-    <span class="hljs-keyword">local</span> Y: number = (randomZ * (math.cos(randomZ)))
-    <span class="hljs-keyword">local</span> Z: number = (randomZ * (math.sin(randomY)))
+	<span class="hljs-doctag">@return</span> Vector3 -- Return the random `Vector3` coordinate.
 
-    <span class="hljs-keyword">return</span> (Vector3.new(X, Y, Z))
+	Return a random unit vector (could be used for equal distribution around a sphere).
+]=]</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Vector.RetrieveRandomUnitVector</span><span class="hljs-params">()</span></span>: <span class="hljs-title class_">Vector3</span>
+	<span class="hljs-keyword">local</span> randomX: <span class="hljs-built_in">number</span> = (<span class="hljs-number">2</span> * ((<span class="hljs-built_in">math</span>.<span class="hljs-built_in">random</span>()) - <span class="hljs-number">0.5</span>))
+	<span class="hljs-keyword">local</span> randomY: <span class="hljs-built_in">number</span> = (<span class="hljs-number">6.2831853071796</span> * (<span class="hljs-built_in">math</span>.<span class="hljs-built_in">random</span>()))
+	<span class="hljs-keyword">local</span> randomZ: <span class="hljs-built_in">number</span> = ((<span class="hljs-number">1</span> - (randomX * randomX)) ^ <span class="hljs-number">0.5</span>)
+
+	<span class="hljs-keyword">local</span> X: <span class="hljs-built_in">number</span> = randomX
+	<span class="hljs-keyword">local</span> Y: <span class="hljs-built_in">number</span> = (randomZ * (<span class="hljs-built_in">math</span>.<span class="hljs-built_in">cos</span>(randomZ)))
+	<span class="hljs-keyword">local</span> Z: <span class="hljs-built_in">number</span> = (randomZ * (<span class="hljs-built_in">math</span>.<span class="hljs-built_in">sin</span>(randomY)))
+
+	<span class="hljs-keyword">return</span> (Vector3.new(X, Y, Z))
 <span class="hljs-keyword">end</span>
 
 <span class="hljs-keyword">return</span> Vector
