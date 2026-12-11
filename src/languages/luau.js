@@ -9,6 +9,7 @@ Website: https://luau-lang.org/
 
 export default function (hljs) {
   const regex = hljs.regex;
+  const IDENTIFIER = '[_a-zA-Z]\\w*';
   
   const OPENING_LONG_BRACKET = '\\[=*\\[';
   const CLOSING_LONG_BRACKET = '\\]=*\\]';
@@ -28,8 +29,6 @@ export default function (hljs) {
       relevance: 10
     })
   ];
-
-  const IDENTIFIER = '[_a-zA-Z]\\w*';
 
   const BUILT_IN =
     // Lua metatags and globals:
