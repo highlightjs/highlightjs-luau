@@ -8,6 +8,9 @@ Website: https://luau-lang.org/
 */
 
 export default function (hljs) {
+  const regex = hljs.regex;
+  const IDENTIFIER = '[A-Za-z_]\\w*';
+
   const INTERPOLATION_OPEN = '\\`\\{';
   const INTERPOLATION_CLOSE = '\\}\\`';
   
@@ -28,6 +31,11 @@ export default function (hljs) {
     'os date difftime time clock ' +
     'string sub upper len rep find match char gmatch reverse byte format gsub lower ' +
     'table insert getn foreachi maxn foreach concat sort remove';
+
+  const BUILTIN_TYPES = [
+      'any', 'unknown', 'never', 'boolean', 'number', 'string', 'thread',
+      'buffer', 'vector'
+    ];
 
   const DOCTAG = { scope: 'doctag', match: /@[A-Za-z_]+/, relevance: 0 };
   const ESCAPE = hljs.BACKSLASH_ESCAPE;
@@ -62,6 +70,8 @@ export default function (hljs) {
     built_in: BUILT_IN,
     "variable.language": ["self"]
   };
+
+  const LITERAL = ['true', 'false', 'nil'];
 
   const SINGLE_STRING = {
     scope: 'string', begin: "'", end: "'|$", contains: [ESCAPE]
@@ -102,30 +112,165 @@ export default function (hljs) {
 
   const STRINGS = [SINGLE_STRING, DOUBLE_STRING, LONG_STRING, INTERPOLATED_STRING];
   
+  const NUMBER = hljs.C_NUMBER_MODE;
+
+  const TYPE_CONTENT = [
+    ...COMMENTS,
+    
+    {
+      scope: 'built_in',
+      match: new RegExp(
+        '\\b(?:' + BUILTIN_TYPES.join('|') + ')\\b'
+      )
+    },
+
+    { scope: 'keyword', match: /\btypeof\b/ },
+
+    // NAME ['.' NAME]
+    {
+      scope: 'title.class',
+      match: regex.concat(
+        IDENTIFIER,
+        regex.optional(
+          regex.concat(
+            /\./,
+            IDENTIFIER
+          )
+        )
+      ),
+      relevance: 0
+    },
+
+    // Hack for
+    // TableIndexer ::= ['read' | 'write'] '[' Type ']' ':' Type
+    {
+      scope: 'variable',
+      match: regex.concat(
+        regex.concat(
+          /\b/, regex.optional(/read|write\s+/)
+        ),
+        IDENTIFIER,
+        regex.lookahead(/\s*:(?!:)/)
+      ),
+      relevance: 0
+    },
+
+    { scope: 'operator', match: /->|\.\.\.|[|&?]/, relevance: 0 }
+  ]
+
+  // TableType ::= '{' Type '}' | '{' [PropList] '}'
+  // TypePack ::= '(' [TypeList] ')'
+  // TypeParams ::= '<' Type {',' Type} '>'
+  const TYPE_BRACES = { begin: /\{/, end: /\}/, contains: [] };
+  const TYPE_PARENS = { begin: /\(/, end: /\)/, contains: [] };
+  const TYPE_GENERICS = { begin: /</, end: />/, contains: [] };
+  const TYPE_NESTED = [TYPE_BRACES, TYPE_PARENS, TYPE_GENERICS];
+  [TYPE_BRACES, TYPE_PARENS, TYPE_GENERICS].forEach((m) => {
+    m.contains = [...TYPE_CONTENT, ...TYPE_NESTED];
+  });
+
+  const TYPE_BODY = [
+    ...TYPE_CONTENT,
+    ...TYPE_NESTED
+  ];
+
+  const someKeywords = [
+    "then", "do", "end", "else", "elseif", "until", "in", "return", "local", "if",
+    "for", "while", "repeat", "and", "or", "function"
+  ]
+
+  const TYPE_END = new RegExp(
+    '(?=[,;=)\\]}]|\\b(?:' +
+      someKeywords.join('|') +
+      ')\\b)|\\n(?!\\s*[|&])'
+  );
+
+  // can have 'export' in front, but is not included here
+  // 'type' NAME ['<' GenericTypeListWithDefaults '>'] '=' Type
+  const TYPE_ALIAS = {
+    begin: [
+      /\btype\b/,
+      /\s+/,
+      /[A-Za-z_]\w*/,
+      regex.lookahead(/\s*[<=]/)
+    ],
+    beginScope: {
+      1: "keyword",
+      3: "title.class"
+    },
+    end: /\n(?!\s*[|&])/,
+    contains: [
+      {
+        scope: 'title.class',
+        match: IDENTIFIER,
+        relevance: 0
+      },
+
+      ...TYPE_BODY,
+      { scope: 'operator', match: /=/, relevance: 0 }
+    ],
+    relevance: 5
+  };
+
+  // some form of
+  // binding ::= NAME [':' Type]
+  // hack, has a space
+  const TYPE_ANNOTATION = {
+    begin: /:(?!:)(?=\s+[A-Za-z_{(<])/,
+    end: TYPE_END,
+    contains: TYPE_BODY
+  };
+
+  const PARAM_ANNOTATION = {
+    scope: "title.class",
+    begin: regex.concat(
+      "(?<=", /\s*\:\s*/ , ")", // :
+      IDENTIFIER
+    ),
+    end: TYPE_END,
+    contains: TYPE_BODY
+  };
+
+  const PARAMS = {
+    scope: 'params',
+    begin: /\(/,
+    endsWithParent: true,
+    keywords: KEYWORDS,
+    contains: [
+      ...COMMENTS,
+      PARAM_ANNOTATION,
+      { scope: 'variable.language', match: /\.\.\./ }
+    ]
+  };
+
+  INTERPOLATED_STRING.contains = [
+    ...COMMENTS,
+    ...STRINGS,
+    NUMBER,
+    INTERPOLATED_STRING
+  ];
 
   return {
     name: 'Luau',
     keywords: KEYWORDS,
     contains: [
       ...COMMENTS,
+      ...STRINGS,
+      NUMBER,
+      TYPE_ALIAS,
+      TYPE_ANNOTATION,
+
       {
         className: 'function',
         beginKeywords: 'function',
-        end: '\\)',
+        end: /\)/,
         contains: [
           hljs.inherit(hljs.TITLE_MODE, {
             begin: '([_a-zA-Z]\\w*\\.)*([_a-zA-Z]\\w*:)?[_a-zA-Z]\\w*'
           }),
-          {
-            className: 'params',
-            begin: '\\(',
-            endsWithParent: true,
-            contains: COMMENTS
-          }
+          PARAMS
         ]
       },
-      hljs.C_NUMBER_MODE,
-      ...STRINGS
     ]
   };
 }
