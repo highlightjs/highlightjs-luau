@@ -77,7 +77,7 @@ export default function (hljs) {
       },
       {
         scope: 'keyword',
-        begin: regex.concat(/\bconst/, regex.lookahead(regex.concat(/\s+/, IDENTIFIER, /\s*=)/)))
+        begin: regex.concat(/\bconst/, regex.lookahead(regex.concat(/\s+/, IDENTIFIER, /\s*=/)))
       },
       hljs.C_NUMBER_MODE,
       {
