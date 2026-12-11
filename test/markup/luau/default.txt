@@ -27,6 +27,8 @@ local testNumber: number = 10
 
 print(`this is line, and "testNumber" equals to: {testNumber}.`)
 
+const constValue = 5
+
 --[==[ [=[ [[
 Nested ]]
 multi-line ]=]
