@@ -76,10 +76,17 @@ export default function (hljs) {
         ].concat(COMMENTS)
       },
       {
+        // 'const' bindinglist '=' explist
+        // 'const' 'function' NAME funcbody
         scope: 'keyword',
         begin: regex.concat(
           /\bconst/,
-          regex.lookahead(regex.concat(/\s+/, IDENTIFIER, /\s*=/))
+          regex.either(
+            regex.lookahead(regex.concat(/\s+/, IDENTIFIER, /\s*=/)),
+            regex.lookahead(regex.concat(
+              /\s+/, /\bfunction\b/, /\s+/
+            ))
+          )
         )
       },
       hljs.C_NUMBER_MODE,
