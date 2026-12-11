@@ -27,6 +27,8 @@ signal:emit(<span class="hljs-string">&#x27;Answer to Life, the Universe, and Ev
 
 <span class="hljs-built_in">print</span>(<span class="hljs-string">`this is line, and "testNumber" equals to: {testNumber}.`</span>)
 
+<span class="hljs-keyword">const</span> constValue = <span class="hljs-number">1</span>
+
 <span class="hljs-comment">--[==[ [=[ [[
 Nested ]]
 multi-line ]=]
