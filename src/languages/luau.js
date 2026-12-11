@@ -8,25 +8,9 @@ Website: https://luau-lang.org/
 */
 
 export default function (hljs) {
-  const OPENING_LONG_BRACKET = '\\[=*\\[';
-  const CLOSING_LONG_BRACKET = '\\]=*\\]';
   const INTERPOLATION_OPEN = '\\`\\{';
   const INTERPOLATION_CLOSE = '\\}\\`';
-
-  const LONG_BRACKETS = {
-    begin: OPENING_LONG_BRACKET,
-    end: CLOSING_LONG_BRACKET,
-    contains: ['self']
-  };
-
-  const COMMENTS = [
-    hljs.COMMENT('--(?!' + OPENING_LONG_BRACKET + ')', '$'),
-    hljs.COMMENT('--' + OPENING_LONG_BRACKET, CLOSING_LONG_BRACKET, {
-      contains: [LONG_BRACKETS],
-      relevance: 10
-    })
-  ];
-
+  
   const BUILT_IN =
     // Lua metatags and globals:
     '_G _VERSION __index __newindex __mode __call __metatable __tostring __len ' +
@@ -45,16 +29,85 @@ export default function (hljs) {
     'string sub upper len rep find match char gmatch reverse byte format gsub lower ' +
     'table insert getn foreachi maxn foreach concat sort remove';
 
+  const DOCTAG = { scope: 'doctag', match: /@[A-Za-z_]+/, relevance: 0 };
+  const ESCAPE = hljs.BACKSLASH_ESCAPE;
+
+  // ignoreMatch denies the match
+  const LEVEL_BEGIN = (m, resp) => { resp.data._level = m[1]; };
+  const LEVEL_END = (m, resp) => {
+    if (resp.data._level !== m[1]) resp.ignoreMatch();
+  };
+
+  const DIRECTIVE = {
+    scope: 'meta',
+    match: /^--!.*$/,
+    relevance: 5
+  };
+  
+  const BLOCK_COMMENT = hljs.COMMENT(/--\[(=*)\[/, /\](=*)\]/, {
+    contains: [DOCTAG],
+    relevance: 10,
+    'on:begin': LEVEL_BEGIN,
+    'on:end': LEVEL_END
+  });
+  const LINE_COMMENT = hljs.COMMENT('--', '$', { contains: [DOCTAG] });
+  const COMMENTS = [DIRECTIVE, BLOCK_COMMENT, LINE_COMMENT];
+
+  const KEYWORDS = {
+    $pattern: hljs.UNDERSCORE_IDENT_RE,
+    keyword:
+      'and break do else elseif end for if in local not or repeat return then ' +
+      'until while',
+    literal: 'true false nil',
+    built_in: BUILT_IN,
+    "variable.language": ["self"]
+  };
+
+  const SINGLE_STRING = {
+    scope: 'string', begin: "'", end: "'|$", contains: [ESCAPE]
+  };
+  const DOUBLE_STRING = {
+    scope: 'string', begin: '"', end: '"|$', contains: [ESCAPE]
+  };
+
+  const LONG_STRING = {
+    scope: 'string',
+    begin: /\[(=*)\[/,
+    end: /\](=*)\]/,
+    'on:begin': LEVEL_BEGIN,
+    'on:end': LEVEL_END,
+    relevance: 5
+  };
+
+  const INTERPOLATION_SUBST = {
+    scope: 'subst',
+    begin: /\{/,
+    end: /\}/,
+    keywords: KEYWORDS,
+    contains: []
+  };
+  const INTERPOLATED_STRING = {
+    scope: 'string',
+    begin: '`',
+    end: '`',
+    contains: [
+      {
+        scope: 'string-interpolation',
+        begin: INTERPOLATION_OPEN,
+        end: INTERPOLATION_CLOSE,
+        contains: [ESCAPE, INTERPOLATION_SUBST]
+      }
+    ]
+  }
+
+  const STRINGS = [SINGLE_STRING, DOUBLE_STRING, LONG_STRING, INTERPOLATED_STRING];
+  
+
   return {
     name: 'Luau',
-    keywords: {
-      $pattern: hljs.UNDERSCORE_IDENT_RE,
-      literal: 'true false nil',
-      keyword:
-        'and break do else elseif end for if in local not or repeat return then until while',
-      built_in: BUILT_IN
-    },
-    contains: COMMENTS.concat([
+    keywords: KEYWORDS,
+    contains: [
+      ...COMMENTS,
       {
         className: 'function',
         beginKeywords: 'function',
@@ -69,22 +122,10 @@ export default function (hljs) {
             endsWithParent: true,
             contains: COMMENTS
           }
-        ].concat(COMMENTS)
+        ]
       },
       hljs.C_NUMBER_MODE,
-      {
-        className: 'string',
-        begin: '`',
-        end: '`',
-        contains: [
-          {
-            className: 'string-interpolation',
-            begin: INTERPOLATION_OPEN,
-            end: INTERPOLATION_CLOSE,
-            contains: ['subst']
-          }
-        ]
-      }
-    ])
+      ...STRINGS
+    ]
   };
 }
