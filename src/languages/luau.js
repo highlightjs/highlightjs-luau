@@ -8,6 +8,9 @@ Website: https://luau-lang.org/
 */
 
 export default function (hljs) {
+  const regex = hljs.regex;
+  const IDENTIFIER = '[_a-zA-Z]\\w*';
+  
   const OPENING_LONG_BRACKET = '\\[=*\\[';
   const CLOSING_LONG_BRACKET = '\\]=*\\]';
   const INTERPOLATION_OPEN = '\\`\\{';
@@ -70,6 +73,20 @@ export default function (hljs) {
             contains: COMMENTS
           }
         ].concat(COMMENTS)
+      },
+      {
+        // 'const' bindinglist '=' explist
+        // 'const' 'function' NAME funcbody
+        scope: 'keyword',
+        begin: regex.concat(
+          /\bconst/,
+          regex.either(
+            regex.lookahead(regex.concat(/\s+/, IDENTIFIER, /\s*=/)),
+            regex.lookahead(regex.concat(
+              /\s+/, /\bfunction\b/, /\s+/
+            ))
+          )
+        )
       },
       hljs.C_NUMBER_MODE,
       {
