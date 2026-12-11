@@ -2,7 +2,7 @@
 Language: Luau
 Description: Luau (lowercase u, /ˈlu.aʊ/) is a fast, small, safe, gradually typed embeddable scripting language derived from Lua.
 Author: Andrew Fedorov <dmmdrs@mail.ru>
-Contributors: Robloxian Demo <robloxiandemo@gmail.com>
+Contributors: Robloxian Demo <robloxiandemo@gmail.com> & karl-police
 Category: common, scripting
 Website: https://luau-lang.org/
 */
@@ -11,8 +11,8 @@ export default function (hljs) {
   const regex = hljs.regex;
   const IDENTIFIER = '[A-Za-z_]\\w*';
 
-  const INTERPOLATION_OPEN = '\\`\\{';
-  const INTERPOLATION_CLOSE = '\\}\\`';
+  const INTERPOLATION_OPEN = /\\\{/;
+  const INTERPOLATION_CLOSE = /\}/;
   
   const BUILT_IN =
     // Lua metatags and globals:
@@ -105,7 +105,10 @@ export default function (hljs) {
         scope: 'string-interpolation',
         begin: INTERPOLATION_OPEN,
         end: INTERPOLATION_CLOSE,
-        contains: [ESCAPE, INTERPOLATION_SUBST]
+        contains: [
+          ESCAPE,
+          INTERPOLATION_SUBST
+        ]
       }
     ]
   }
@@ -243,7 +246,7 @@ export default function (hljs) {
     ]
   };
 
-  INTERPOLATED_STRING.contains = [
+  INTERPOLATION_SUBST.contains = [
     ...COMMENTS,
     ...STRINGS,
     NUMBER,
