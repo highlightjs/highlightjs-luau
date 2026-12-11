@@ -8,26 +8,28 @@ Simple signal/slot implementation
         register = <span class="hljs-built_in">table</span>.<span class="hljs-built_in">insert</span>
     }
 }
-<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">signal_mt.__index:emit</span><span class="hljs-params">(... <span class="hljs-comment">--[[ Comment in params ]]</span>)</span></span>
-    <span class="hljs-keyword">for</span> _, slot <span class="hljs-keyword">in</span> <span class="hljs-built_in">ipairs</span>(<span class="hljs-built_in">self</span>) <span class="hljs-keyword">do</span>
-        slot(<span class="hljs-built_in">self</span>, ...)
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">signal_mt.__index:emit</span><span class="hljs-params">(<span class="hljs-variable language_">...</span> <span class="hljs-comment">--[[ Comment in params ]]</span>)</span></span>
+    <span class="hljs-keyword">for</span> _: <span class="hljs-built_in">number</span>, slot: <span class="hljs-built_in">any</span> <span class="hljs-title class_">in</span> <span class="hljs-title class_">ipairs</span>(<span class="hljs-title class_">self</span>) <span class="hljs-title class_">do</span>
+        slot(<span class="hljs-variable language_">self</span>, ...)
     <span class="hljs-keyword">end</span>
 <span class="hljs-keyword">end</span>
-<span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">create_signal</span><span class="hljs-params">()</span></span>
+<span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">create_signal</span><span class="hljs-params">()</span></span>: <span class="hljs-keyword">typeof</span>(<span class="hljs-title class_">signal_mt</span>)
     <span class="hljs-keyword">return</span> <span class="hljs-built_in">setmetatable</span>({}, signal_mt)
 <span class="hljs-keyword">end</span>
 
 <span class="hljs-comment">-- Signal test</span>
-<span class="hljs-keyword">local</span> signal = create_signal()
-signal:register(<span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(signal, ...)</span></span>
+<span class="hljs-keyword">local</span> signal: <span class="hljs-keyword">typeof</span>(<span class="hljs-title class_">signal_mt</span>) = create_signal()
+signal:register(<span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(signal, <span class="hljs-variable language_">...</span>)</span></span>
     <span class="hljs-built_in">print</span>(...)
 <span class="hljs-keyword">end</span>)
-signal:emit(<span class="hljs-string">&#x27;Answer to Life, the Universe, and Everything:&#x27;</span>, <span class="hljs-number">42</span>)
+signal:emit(<span class="hljs-string">'Answer to Life, the Universe, and Everything:'</span>, <span class="hljs-number">42</span>)
 
 <span class="hljs-comment">-- Output test</span>
 <span class="hljs-keyword">local</span> testNumber: <span class="hljs-built_in">number</span> = <span class="hljs-number">10</span>
 
 <span class="hljs-built_in">print</span>(<span class="hljs-string">`this is line, and "testNumber" equals to: {testNumber}.`</span>)
+
+const constValue = <span class="hljs-number">5</span>
 
 <span class="hljs-comment">--[==[ [=[ [[
 Nested ]]
