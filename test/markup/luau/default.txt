@@ -1,3 +1,5 @@
+--!strict
+--!optimize 0
 --[[
 Simple signal/slot implementation
 ]]
